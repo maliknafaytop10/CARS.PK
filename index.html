@@ -3,609 +3,84 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CARS.PK | MALIK NAFAY NETWORK</title>
-    <!-- Google Fonts for Racing & Premium Look -->
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
-    
-    <!-- Three.js and OrbitControls via CDN (No local hosting required) -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-
+    <title>Nafay Developer 3D Game</title>
     <style>
-        /* Reset & Base Styles */
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body, html { width: 100%; height: 100%; font-family: 'Poppins', sans-serif; background-color: #050505; color: #fff; overflow: hidden; }
-
-        /* 1. ENTRY SCREEN */
-        #entry-screen {
-            position: fixed; width: 100%; height: 100%; background: #0a0a0a; z-index: 9999;
-            display: flex; flex-direction: column; justify-content: center; align-items: center;
-            transition: opacity 1s ease;
-        }
-        .entry-logo {
-            font-family: 'Orbitron', sans-serif; font-size: 4rem; font-weight: 900; color: #fff;
-            text-shadow: 0 0 20px rgba(255,255,255,0.6), 0 0 40px #ff9f43;
-            animation: textGlow 2s infinite alternate; letter-spacing: 4px;
-        }
-        .entry-sub { font-size: 1rem; color: #888; margin-top: 10px; letter-spacing: 5px; font-family: 'Orbitron', sans-serif;}
-        
-        @keyframes textGlow {
-            0% { text-shadow: 0 0 10px rgba(255,255,255,0.4), 0 0 20px #ff9f43; }
-            100% { text-shadow: 0 0 30px rgba(255,255,255,0.8), 0 0 50px #ff3e3e; }
-        }
-
-        /* 2. LIVE TOKEN POPUP */
-        #token-popup {
-            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-            background: rgba(10, 10, 16, 0.95); border: 2px solid #ff9f43; border-radius: 12px;
-            padding: 30px 50px; text-align: center; z-index: 9000; display: none;
-            box-shadow: 0 0 30px rgba(255, 159, 67, 0.4); backdrop-filter: blur(10px);
-        }
-        #token-popup h2 { font-family: 'Orbitron', sans-serif; color: #ff9f43; margin-bottom: 10px; font-size: 1.8rem; }
-        #token-popup p { color: #ccc; font-size: 1.1rem; margin-bottom: 20px; }
-        #token-popup .btn-claim {
-            background: #ff9f43; color: #000; border: none; padding: 10px 25px;
-            font-family: 'Orbitron', sans-serif; font-weight: bold; cursor: pointer; border-radius: 5px;
-        }
-
-        /* 3. HOME & INTERFACE STRUCTURE */
-        #main-interface { display: none; width: 100%; height: 100%; position: relative; }
-        
-        /* Pseudo Video/Visual Background matching prompt style */
-        .video-bg-placeholder {
-            position: absolute; width: 100%; height: 100%; background: linear-gradient(135deg, #111116 0%, #050505 100%); z-index: 1;
-        }
-        /* Black Tint Layer */
-        .tint-layer { position: absolute; width: 100%; height: 100%; background: rgba(0,0,0,0.45); z-index: 2; }
-
-        /* Top Navigation Bar */
-        header {
-            position: absolute; top: 0; left: 0; width: 100%; display: flex; justify-content: space-between;
-            align-items: center; padding: 25px 8%; z-index: 100; backdrop-filter: blur(5px);
-        }
-        .logo { font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 1.8rem; letter-spacing: 2px; }
-        .logo span { color: #ff9f43; }
-        
-        .nav-links { display: flex; align-items: center; gap: 30px; }
-        .nav-links button {
-            background: none; border: none; color: #ccc; font-family: 'Orbitron', sans-serif;
-            font-size: 1rem; cursor: pointer; transition: 0.3s; letter-spacing: 1px;
-        }
-        .nav-links button:hover, .nav-links button.active { color: #ff9f43; text-shadow: 0 0 10px #ff9f43; }
-        
-        .token-display {
-            background: rgba(255,159,67,0.1); border: 1px solid #ff9f43; padding: 8px 18px;
-            border-radius: 20px; font-family: 'Orbitron', sans-serif; font-weight: 700; color: #ff9f43;
-            display: flex; align-items: center; gap: 8px; box-shadow: 0 0 10px rgba(255,159,67,0.2);
-        }
-
-        /* Views (Home / Garage / Map-Sandbox) */
-        .view-panel { position: absolute; width: 100%; height: 100%; top: 0; left: 0; z-index: 10; display: none; }
-        #home-view { display: flex; align-items: center; padding: 0 8%; }
-        
-        .left-content { max-width: 550px; z-index: 20; }
-        .left-content h5 { font-family: 'Orbitron', sans-serif; color: #ff9f43; letter-spacing: 4px; margin-bottom: 15px; }
-        .left-content h1 { font-family: 'Orbitron', sans-serif; font-size: 4rem; font-weight: 900; line-height: 1.1; margin-bottom: 20px; }
-        .left-content p { color: #aaa; font-size: 1.1rem; line-height: 1.6; margin-bottom: 35px; }
-        
-        .btn-premium {
-            display: inline-block; padding: 15px 35px; background: none; border: 2px solid #fff;
-            color: #fff; font-family: 'Orbitron', sans-serif; font-weight: bold; letter-spacing: 2px;
-            cursor: pointer; transition: 0.4s; position: relative; overflow: hidden;
-        }
-        .btn-premium:hover { background: #fff; color: #000; box-shadow: 0 0 20px #fff; }
-
-        /* 4. GARAGE LAYOUT */
-        #garage-view { padding: 120px 8% 40px 8%; display: none; gap: 40px; }
-        .garage-shop {
-            width: 400px; height: calc(100vh - 180px); overflow-y: auto; 
-            background: rgba(10,10,16,0.75); border: 1px solid rgba(255,255,255,0.05);
-            padding: 20px; backdrop-filter: blur(10px); z-index: 30;
-        }
-        .garage-shop::-webkit-scrollbar { width: 6px; }
-        .garage-shop::-webkit-scrollbar-thumb { background: #ff9f43; border-radius: 10px; }
-        
-        .car-card {
-            background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);
-            padding: 15px; border-radius: 8px; margin-bottom: 15px; transition: 0.3s;
-        }
-        .car-card:hover { border-color: #ff9f43; background: rgba(255,159,67,0.02); }
-        .car-card h3 { font-family: 'Orbitron', sans-serif; font-size: 1.2rem; margin-bottom: 5px; }
-        .car-card p { font-size: 0.85rem; color: #888; margin-bottom: 10px; }
-        .card-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-        .card-price { font-family: 'Orbitron', sans-serif; font-weight: bold; color: #ff9f43; }
-        
-        .card-buttons { display: flex; gap: 10px; }
-        .card-buttons button {
-            flex: 1; padding: 8px; font-family: 'Orbitron', sans-serif; font-size: 0.8rem;
-            font-weight: bold; border: none; cursor: pointer; border-radius: 4px; transition: 0.2s;
-        }
-        .btn-buy { background: #ff9f43; color: #000; }
-        .btn-equip { background: #fff; color: #000; display: none; }
-        
-        /* RGB Customizer Panel */
-        .customizer-panel {
-            position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
-            background: rgba(10,10,16,0.85); border: 1px solid rgba(255,255,255,0.1);
-            padding: 20px 40px; border-radius: 5px; z-index: 30; backdrop-filter: blur(10px);
-            display: flex; flex-direction: column; gap: 15px; width: 500px;
-        }
-        .customizer-title { font-family: 'Orbitron', sans-serif; font-size: 0.9rem; letter-spacing: 2px; text-align: center; color: #ff9f43;}
-        .slider-group { display: flex; align-items: center; gap: 15px; }
-        .slider-group label { width: 20px; font-family: 'Orbitron', sans-serif; font-weight: bold; }
-        .slider-group input { flex: 1; accent-color: #ff9f43; cursor: pointer; }
-        
-        .color-presets { display: flex; justify-content: center; gap: 15px; margin-top: 5px; }
-        .preset-btn { width: 25px; height: 25px; border-radius: 50%; border: 2px solid #fff; cursor: pointer; }
-
-        /* 5. 3D CANVAS SANDBOX */
-        #canvas-container { position: absolute; width: 100%; height: 100%; top: 0; left: 0; z-index: 5; }
-        
-        /* Driving Instructions HUD */
-        #driving-hud {
-            position: absolute; top: 120px; left: 40px; background: rgba(0,0,0,0.7);
-            padding: 15px 25px; border-left: 4px solid #ff9f43; font-family: 'Orbitron', sans-serif;
-            z-index: 40; display: none; pointer-events: none;
-        }
-        #driving-hud h4 { color: #ff9f43; margin-bottom: 5px; }
-        #driving-hud p { font-size: 0.9rem; color: #ccc; }
+        body { margin: 0; overflow: hidden; background-color: #050505; }
+        canvas { display: block; }
+        #loading { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); color: white; font-family: sans-serif; font-size: 24px; text-align: center; pointer-events: none; }
     </style>
 </head>
 <body>
+    <div id="loading">NAFAY DEVELOPER<br><span style="font-size:14px; color:#00F0FF; letter-spacing: 2px;">LOADING 3D WORLD...</span></div>
 
-    <!-- 1. ENTRY LOGO SCREEN -->
-    <div id="entry-screen">
-        <div class="entry-logo">NAFAY DEVELOPER</div>
-        <div class="entry-sub">MALIK NAFAY NETWORK</div>
-    </div>
+    <!-- Three.js Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 
-    <!-- 2. TOKEN WELCOME POPUP -->
-    <div id="token-popup">
-        <h2>WELCOME TO THE CITY</h2>
-        <p>💰 1,000 FREE TOKENS CLAIMED SUCCESSFUL!</p>
-        <button class="btn-claim" onclick="closeTokenPopup()">START ENGINE</button>
-    </div>
+    <script>
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x0a0a0a);
+        scene.fog = new THREE.FogExp2(0x0a0a0a, 0.03);
 
-    <!-- 3. MAIN GAME INTERFACE -->
-    <div id="main-interface">
-        <div class="tint-layer"></div>
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(5, 3, 8);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        document.body.appendChild(renderer.domElement);
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+
+        // Premium Lights
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.9);
+        scene.add(ambientLight);
+
+        const topLight = new THREE.DirectionalLight(0xffffff, 1.8);
+        topLight.position.set(5, 15, 5);
+        scene.add(topLight);
+
+        const blueLight = new THREE.PointLight(0x00F0FF, 2.5, 20);
+        blueLight.position.set(-5, 3, -5);
+        scene.add(blueLight);
+
+        const gridHelper = new THREE.GridHelper(60, 60, 0x00F0FF, 0x222222);
+        gridHelper.position.y = -0.01;
+        scene.add(gridHelper);
+
+        let car;
+        const loader = new THREE.GLTFLoader();
         
-        <!-- Top Sticky Header -->
-        <header>
-            <div class="logo">CARS<span>.PK</span></div>
-            <div class="nav-links">
-                <button id="nav-home" class="active" onclick="switchView('home')">HOME</button>
-                <button id="nav-garage" onclick="switchView('garage')">GARAGE</button>
-                <button id="nav-map" onclick="switchView('map')">THE MAP</button>
-                <div class="token-display">💰 <span id="token-balance">1000</span></div>
-            </div>
-        </header>
+        // Kyunki index.html aur sedan dono ek hi assets folder me hain, isliye direct load hoga!
+        loader.load('sedan.glb.glb', function(gltf) {
+            car = gltf.scene;
+            car.scale.set(3, 3, 3); 
+            car.position.set(0, 0, 0);
+            scene.add(car);
+            document.getElementById('loading').style.display = 'none';
+        }, undefined, function(error) {
+            console.error(error);
+            document.getElementById('loading').innerHTML = "Error Loading!<br><span style='font-size:12px; color: red;'>Check file location!</span>";
+        });
 
-        <!-- HOME VIEW PANEL -->
-        <div id="home-view" class="view-panel" style="display: flex;">
-            <div class="left-content">
-                <h5>PROJECT #8 • OPEN CITY EXPERIMENT</h5>
-                <h1>MY RULES</h1>
-                <p>Claim your first 1,000 free tokens, step inside the modern minimalist carbon garage, customize your premium ride with custom RGB matrices, and dominate the streets.</p>
-                <button class="btn-premium" onclick="switchView('garage')">USE TOKENS IN GARAGE</button>
-            </div>
-        </div>
-
-        <!-- GARAGE VIEW PANEL -->
-        <div id="garage-view" class="view-panel">
-            <!-- Sidebar Shop Lineup -->
-            <div class="garage-shop" id="shop-container"></div>
-            
-            <!-- RGB Matrix Customizer -->
-            <div class="customizer-panel">
-                <div class="customizer-title">RGB CUSTOM COLOR WHEEL MATRIX</div>
-                <div class="slider-group">
-                    <label style="color: #ff4d4d;">R</label>
-                    <input type="range" id="slide-r" min="0" max="255" value="255" oninput="updateCarColor()">
-                </div>
-                <div class="slider-group">
-                    <label style="color: #4dff4d;">G</label>
-                    <input type="range" id="slide-g" min="0" max="255" value="159" oninput="updateCarColor()">
-                </div>
-                <div class="slider-group">
-                    <label style="color: #4d4dff;">B</label>
-                    <input type="range" id="slide-b" min="0" max="255" value="67" oninput="updateCarColor()">
-                </div>
-                <div class="color-presets">
-                    <div class="preset-btn" style="background: #111; border-color: #333;" onclick="applyPreset(17,17,17)"></div>
-                    <div class="preset-btn" style="background: #ff3e3e;" onclick="applyPreset(255,62,62)"></div>
-                    <div class="preset-btn" style="background: #00f0ff;" onclick="applyPreset(0,240,255)"></div>
-                    <div class="preset-btn" style="background: #ffd700;" onclick="applyPreset(255,215,0)"></div>
-                </div>
-            </div>
-        </div>
-
-        <!-- DRIVING INSTRUCTIONS HUD -->
-        <div id="driving-hud">
-            <h4>DRIVE MODE ENGAGED</h4>
-            <p>Use <b>W, A, S, D</b> or <b>Arrow Keys</b> to accelerate, brake, and drift across the neon matrix system!</p>
-        </div>
-
-        <!-- 3D WEBGL CONTAINER -->
-        <div id="canvas-container"></div>
-    </div>
-
-    <!-- AUDIO EFFECTS EMBED (Procedural Synth Audio Context for Coin Chime) -->
-    <script>
-        function playCoinSound() {
-            try {
-                let ctx = new (window.AudioContext || window.webkitAudioContext)();
-                let osc1 = ctx.createOscillator(), osc2 = ctx.createOscillator();
-                let gain = ctx.createGain();
-                osc1.type = 'sine'; osc2.type = 'sine';
-                osc1.frequency.setValueAtTime(587.33, ctx.currentTime); // D5
-                osc2.frequency.setValueAtTime(880, ctx.currentTime); // A5
-                gain.gain.setValueAtTime(0.1, ctx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.4);
-                osc1.connect(gain); osc2.connect(gain); gain.connect(ctx.destination);
-                osc1.start(); osc2.start(); osc1.stop(ctx.currentTime + 0.4); osc2.stop(ctx.currentTime + 0.4);
-            } catch(e) { console.log("Audio not allowed yet"); }
-        }
-    </script>
-
-    <!-- LOGIC ENGINE CODE -->
-    <script>
-        // 1. DATA DATABASE (10-Car Lineup Architecture)
-        const carsData = [
-            { id: 1, name: "The Rookie (Civic Style)", type: "Starter / Hatchback", price: 0, desc: "Default Unlocked. Reliable street hatch.", size: [1.4, 0.8, 2.5], speed: 0.15 },
-            { id: 2, name: "Civic (Modified)", type: "Street Sedan", price: 500, desc: "Fast handling street machine.", size: [1.5, 0.8, 2.8], speed: 0.18 },
-            { id: 3, name: "Honda SUV", type: "Family / Comfort SUV", price: 1000, desc: "Affordable option, higher clearance.", size: [1.6, 1.2, 3.0], speed: 0.14 },
-            { id: 4, name: "Porsche 911", type: "Track / Supercar", price: 2000, desc: "Premium Track Speedster.", size: [1.6, 0.7, 2.8], speed: 0.25 },
-            { id: 5, name: "BMW M4 Competition", type: "Elite Performance", price: 3000, desc: "The Cover Car. Monster drift capacity.", size: [1.6, 0.8, 2.9], speed: 0.24 },
-            { id: 6, name: "Land Cruiser V8", type: "Off-Road King", price: 4000, desc: "Heavy Duty multi-terrain tank.", size: [1.8, 1.5, 3.4], speed: 0.13 },
-            { id: 7, name: "Fortuner Legender", type: "Luxury SUV", price: 5000, desc: "Status Symbol high-end beast.", size: [1.7, 1.4, 3.2], speed: 0.15 },
-            { id: 8, name: "Audi R8 (Bonus)", type: "Hypercar", price: 6500, desc: "Secret Speed masterclass mechanics.", size: [1.7, 0.7, 2.9], speed: 0.28 },
-            { id: 9, name: "G-Wagon (Bonus)", type: "Mafia / VIP SUV", price: 8000, desc: "Ultimate Flex box status icon.", size: [1.7, 1.6, 3.1], speed: 0.16 },
-            { id: 10, name: "Bugatti Chiron (Bonus)", type: "End-Game Legend", price: 10000, desc: "God Tier reality warping performance.", size: [1.8, 0.7, 3.2], speed: 0.35 }
-        ];
-
-        let tokens = 1000;
-        let ownedCars = [1];
-        let equippedCarId = 1;
-
-        // LOCAL STORAGE STORAGE MANAGEMENT
-        if(!localStorage.getItem('cars_pk_first_time')) {
-            localStorage.setItem('cars_pk_first_time', 'true');
-            tokens = 1000;
-            localStorage.setItem('cars_pk_tokens', tokens);
-            localStorage.setItem('cars_pk_owned', JSON.stringify(ownedCars));
-        } else {
-            tokens = parseInt(localStorage.getItem('cars_pk_tokens')) || 1000;
-            ownedCars = JSON.parse(localStorage.getItem('cars_pk_owned')) || [1];
-        }
-
-        // INITIALIZATION LIFECYCLE
-        setTimeout(() => {
-            document.getElementById('entry-screen').style.opacity = '0';
-            setTimeout(() => {
-                document.getElementById('entry-screen').style.display = 'none';
-                if(localStorage.getItem('cars_pk_first_time') === 'true') {
-                    document.getElementById('token-popup').style.display = 'block';
-                    playCoinSound();
-                } else {
-                    document.getElementById('main-interface').style.display = 'block';
-                }
-                updateUI();
-            }, 1000);
-        }, 3000);
-
-        function closeTokenPopup() {
-            localStorage.setItem('cars_pk_first_time', 'false');
-            document.getElementById('token-popup').style.display = 'none';
-            document.getElementById('main-interface').style.display = 'block';
-            init3DScene();
-        }
-
-        function updateUI() {
-            document.getElementById('token-balance').innerText = tokens;
-            localStorage.setItem('cars_pk_tokens', tokens);
-            localStorage.setItem('cars_pk_owned', JSON.stringify(ownedCars));
-
-            let html = '';
-            carsData.forEach(car => {
-                let isOwned = ownedCars.includes(car.id);
-                let isEquipped = equippedCarId === car.id;
-                
-                html += `
-                    <div class="car-card" id="card-${car.id}">
-                        <h3>${car.name}</h3>
-                        <p>${car.desc}</p>
-                        <div class="card-meta">
-                            <span style="font-size:0.8rem; color:#aaa;">${car.type}</span>
-                            <span class="card-price">${isOwned ? 'OWNED' : '💰 ' + car.price}</span>
-                        </div>
-                        <div class="card-buttons">
-                            ${!isOwned ? `<button class="btn-buy" onclick="buyCar(${car.id})">BUY NOW</button>` : ''}
-                            ${isOwned && !isEquipped ? `<button class="btn-equip" style="display:block;" onclick="equipCar(${car.id})">EQUIP</button>` : ''}
-                            ${isEquipped ? `<button class="btn-equip" style="display:block; background:#ff9f43; color:#000;">EQUIPPED</button>` : ''}
-                        </div>
-                    </div>
-                `;
-            });
-            document.getElementById('shop-container').innerHTML = html;
-        }
-
-        function buyCar(id) {
-            let car = carsData.find(c => c.id === id);
-            if(tokens >= car.price) {
-                tokens -= car.price;
-                ownedCars.push(id);
-                playCoinSound();
-                updateUI();
-            } else {
-                alert("NOT ENOUGH TOKENS! Drive around map or collect rewards.");
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update();
+            if(car) {
+                car.rotation.y += 0.01;
             }
-        }
-
-        function equipCar(id) {
-            equippedCarId = id;
-            updateUI();
-            spawnCarInEngine(id);
-        }
-
-        function switchView(view) {
-            document.querySelectorAll('.view-panel').forEach(v => v.style.display = 'none');
-            document.querySelectorAll('.nav-links button').forEach(b => b.classList.remove('active'));
-            document.getElementById('driving-hud').style.display = 'none';
-
-            if(view === 'home') {
-                document.getElementById('home-view').style.display = 'flex';
-                document.getElementById('nav-home').classList.add('active');
-                resetCameraToGarage();
-            } else if(view === 'garage') {
-                document.getElementById('garage-view').style.display = 'flex';
-                document.getElementById('nav-garage').classList.add('active');
-                resetCameraToGarage();
-            } else if(view === 'map') {
-                document.getElementById('nav-map').classList.add('active');
-                document.getElementById('driving-hud').style.display = 'block';
-                engageDriveMode();
-            }
-        }
-
-        // ==========================================
-        // 3D WEBGL CODES (THREE.JS MATRIX SIMULATION)
-        // ==========================================
-        let scene, camera, renderer, controls;
-        let currentCarMesh = null;
-        let isDriveMode = false;
-        let roadGrid;
-
-        // Physics vectors
-        let carPosition = { x: 0, z: 0 };
-        let carVelocity = 0;
-        let carAngle = 0;
-        const maxSpeed = 0.5;
-        const acceleration = 0.01;
-        const friction = 0.98;
-
-        // Keyboard State Matrix
-        let keys = { w: false, s: false, a: false, d: false, ArrowUp: false, ArrowDown: false, ArrowLeft: false, ArrowRight: false };
-
-        window.addEventListener('keydown', (e) => { if(keys.hasOwnProperty(e.key)) keys[e.key] = true; });
-        window.addEventListener('keyup', (e) => { if(keys.hasOwnProperty(e.key)) keys[e.key] = false; });
-
-        function init3DScene() {
-            const container = document.getElementById('canvas-container');
-            
-            scene = new THREE.Scene();
-            scene.background = new THREE.Color(0x050505);
-            scene.fog = new THREE.FogExp2(0x050505, 0.015);
-
-            camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
-            
-            renderer = new THREE.WebGLRenderer({ antialias: true });
-            renderer.setSize(window.innerWidth, window.innerHeight);
-            renderer.shadowMap.enabled = true;
-            container.appendChild(renderer.domElement);
-
-            controls = new THREE.OrbitControls(camera, renderer.domElement);
-            controls.enableDamping = true;
-            controls.dampingFactor = 0.05;
-            controls.maxPolarAngle = Math.PI / 2 - 0.05; // Stop underfloor clip
-
-            // Premium Minimalist Lighting Structure
-            const ambientLight = new THREE.AmbientLight(0x111116, 1.5);
-            scene.add(ambientLight);
-
-            const overheadSpotlight = new THREE.SpotLight(0xffffff, 5);
-            overheadSpotlight.position.set(0, 15, 0);
-            overheadSpotlight.angle = Math.PI / 4;
-            overheadSpotlight.penumbra = 0.8;
-            overheadSpotlight.castShadow = true;
-            scene.add(overheadSpotlight);
-
-            const neonGlowLight = new THREE.PointLight(0x00f0ff, 3, 30);
-            neonGlowLight.position.set(0, 2, 0);
-            scene.add(neonGlowLight);
-
-            // Dark Cyber Floor Helper Matrix
-            roadGrid = new THREE.GridHelper(1000, 200, 0x00f0ff, 0x111116);
-            roadGrid.position.y = -0.01;
-            scene.add(roadGrid);
-
-            // Generate Procedural City Blocks Around Grid
-            generateProceduralCity();
-
-            // Spawn Default Unlocked Ride
-            spawnCarInEngine(equippedCarId);
-            resetCameraToGarage();
-
-            window.addEventListener('resize', onWindowResize);
-            animateEngineLoop();
-        }
-
-        function generateProceduralCity() {
-            // Skyscrapers emission windows meshes
-            const boxGeo = new THREE.BoxGeometry(10, 50, 10);
-            const boxMat = new THREE.MeshStandardMaterial({
-                color: 0x111116,
-                roughness: 0.2,
-                metalness: 0.8,
-                emissive: 0x00f0ff,
-                emissiveIntensity: 0.02
-            });
-
-            for(let i=0; i<60; i++) {
-                let building = new THREE.Mesh(boxGeo, boxMat);
-                let signX = Math.random() > 0.5 ? 1 : -1;
-                let signZ = Math.random() > 0.5 ? 1 : -1;
-                building.position.set((Math.random() * 300 + 40) * signX, 25, (Math.random() * 300 + 40) * signZ);
-                scene.add(building);
-            }
-        }
-
-        function spawnCarInEngine(id) {
-            if(currentCarMesh) scene.remove(currentCarMesh);
-
-            const carConfig = carsData.find(c => c.id === id);
-            currentCarMesh = new THREE.Group();
-
-            // Dynamic RGB Chassis material assembly
-            const bodyMat = new THREE.MeshStandardMaterial({
-                color: new THREE.Color(`rgb(${document.getElementById('slide-r').value}, ${document.getElementById('slide-g').value}, ${document.getElementById('slide-b').value})`),
-                metalness: 0.9,
-                roughness: 0.1
-            });
-
-            const glassMat = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0, metalness: 1 });
-            const wheelMat = new THREE.MeshStandardMaterial({ color: 0x222222, roughness: 0.8 });
-
-            // Procedural Body Chassis Base
-            const chassis = new THREE.Mesh(new THREE.BoxGeometry(carConfig.size[0], carConfig.size[1], carConfig.size[2]), bodyMat);
-            chassis.position.y = carConfig.size[1] / 2 + 0.2;
-            chassis.castShadow = true;
-            currentCarMesh.add(chassis);
-
-            // Cockpit Cabin Dome
-            const cabin = new THREE.Mesh(new THREE.BoxGeometry(carConfig.size[0] * 0.8, carConfig.size[1] * 0.7, carConfig.size[2] * 0.5), glassMat);
-            cabin.position.set(0, carConfig.size[1] + 0.1, -carConfig.size[2] * 0.1);
-            currentCarMesh.add(cabin);
-
-            // Heavy Aggressive Wheel Node Placement
-            const wheelGeo = new THREE.CylinderGeometry(0.4, 0.4, 0.3, 16);
-            wheelGeo.rotateZ(Math.PI / 2);
-
-            const wPositions = [
-                [-carConfig.size[0]/2 - 0.1, 0.4, carConfig.size[2]/3],  // Front Left
-                [carConfig.size[0]/2 + 0.1, 0.4, carConfig.size[2]/3],   // Front Right
-                [-carConfig.size[0]/2 - 0.1, 0.4, -carConfig.size[2]/3], // Rear Left
-                [carConfig.size[0]/2 + 0.1, 0.4, -carConfig.size[2]/3]  // Rear Right
-            ];
-
-            wPositions.forEach(pos => {
-                let wheel = new THREE.Mesh(wheelGeo, wheelMat);
-                wheel.position.set(pos[0], pos[1], pos[2]);
-                currentCarMesh.add(wheel);
-            });
-
-            // LED Headlight Beams Glow configuration
-            const lightGeo = new THREE.BoxGeometry(0.2, 0.1, 0.1);
-            const lightMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-            let leftLight = new THREE.Mesh(lightGeo, lightMat);
-            leftLight.position.set(-carConfig.size[0]/3, carConfig.size[1], carConfig.size[2]/2);
-            let rightLight = leftLight.clone();
-            rightLight.position.x = carConfig.size[0]/3;
-            currentCarMesh.add(leftLight);
-            currentCarMesh.add(rightLight);
-
-            scene.add(currentCarMesh);
-            
-            // Sync current placement coordinates
-            currentCarMesh.position.set(carPosition.x, 0, carPosition.z);
-            currentCarMesh.rotation.y = carAngle;
-        }
-
-        function updateCarColor() {
-            if(!currentCarMesh) return;
-            let r = document.getElementById('slide-r').value;
-            let g = document.getElementById('slide-g').value;
-            let b = document.getElementById('slide-b').value;
-            
-            currentCarMesh.children[0].material.color.set(`rgb(${r},${g},${b})`);
-        }
-
-        function applyPreset(r, g, b) {
-            document.getElementById('slide-r').value = r;
-            document.getElementById('slide-g').value = g;
-            document.getElementById('slide-b').value = b;
-            updateCarColor();
-        }
-
-        function resetCameraToGarage() {
-            isDriveMode = false;
-            controls.enabled = true;
-            camera.position.set(4, 3, 5);
-            controls.target.set(0, 1, 0);
-        }
-
-        function engageDriveMode() {
-            isDriveMode = true;
-            controls.enabled = false; // Override control vectors manually
-        }
-
-        function animateEngineLoop() {
-            requestAnimationFrame(animateEngineLoop);
-
-            if (isDriveMode && currentCarMesh) {
-                const config = carsData.find(c => c.id === equippedCarId);
-                
-                // Keyboard Intercept Processing Matrix
-                if (keys.w || keys.ArrowUp) {
-                    carVelocity += acceleration * config.speed * 5;
-                    if (carVelocity > maxSpeed) carVelocity = maxSpeed;
-                } else if (keys.s || keys.ArrowDown) {
-                    carVelocity -= acceleration * 0.5;
-                    if (carVelocity < -maxSpeed/2) carVelocity = -maxSpeed/2;
-                } else {
-                    carVelocity *= friction;
-                }
-
-                if (keys.a || keys.ArrowLeft) {
-                    carAngle += 0.04 * (carVelocity / maxSpeed + 0.1);
-                }
-                if (keys.d || keys.ArrowRight) {
-                    carAngle -= 0.04 * (carVelocity / maxSpeed + 0.1);
-                }
-
-                // Apply trigonometric vector displacements
-                carPosition.x += Math.sin(carAngle) * carVelocity;
-                carPosition.z += Math.cos(carAngle) * carVelocity;
-
-                currentCarMesh.position.set(carPosition.x, 0, carPosition.z);
-                currentCarMesh.rotation.y = carAngle;
-
-                // 3rd Person Follow Chase Camera Matrix Setup
-                const relativeCameraOffset = new THREE.Vector3(0, 2.5, -6);
-                const cameraOffset = relativeCameraOffset.applyMatrix4(currentCarMesh.matrixWorld);
-                camera.position.x = cameraOffset.x;
-                camera.position.y = cameraOffset.y;
-                camera.position.z = cameraOffset.z;
-                camera.lookAt(currentCarMesh.position.x, currentCarMesh.position.y + 1, currentCarMesh.position.z);
-            } else {
-                controls.update();
-            }
-
             renderer.render(scene, camera);
         }
+        animate();
 
-        function onWindowResize() {
+        window.addEventListener('resize', () => {
             camera.aspect = window.innerWidth / window.innerHeight;
             camera.updateProjectionMatrix();
             renderer.setSize(window.innerWidth, window.innerHeight);
-        }
-
-        // Run Engine on load automatically
-        window.onload = () => {
-            if(localStorage.getItem('cars_pk_first_time') !== 'true') {
-                init3DScene();
-            }
-        };
+        });
     </script>
 </body>
 </html>
